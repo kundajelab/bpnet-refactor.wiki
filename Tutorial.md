@@ -1,1 +1,1 @@
-In this section, we will provide a step-by-step guide on how to train and evaluate BPNet models using the CTCF dataset from the ENCODE portal. 
+In this section, we will provide a step-by-step guide on how to train and evaluate BPNet models using the transcription factor CTCF ChIP-seq dataset: <a href="https://www.encodeproject.org/experiments/ENCSR000EGM/">ENCSR000EGM</a> from the ENCODE portal .
