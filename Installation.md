@@ -1,4 +1,4 @@
-In order to train a ChromBPNet model, you will need to have certain packages installed on your machine. First, it is highly recommended that you use a GPU for model training and have the necessary NVIDIA drivers and CUDA already installed. You can check if your machine is properly set up to use GPUs by running the command nvidia-smi and making sure it returns information about your system GPU(s) instead of an error. Additionally, there are two ways to ensure you have the necessary packages to train ChromBPNet models:
+In order to train a BPNet model, you will need to have certain packages installed on your machine. First, it is highly recommended that you use a GPU for model training and have the necessary NVIDIA drivers and CUDA already installed. You can check if your machine is properly set up to use GPUs by running the command nvidia-smi and making sure it returns information about your system GPU(s) instead of an error. Additionally, there are two ways to ensure you have the necessary packages to train BPNet models:
 
 ## 1. Running in docker (Recommended)
 
