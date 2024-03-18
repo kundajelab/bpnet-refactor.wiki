@@ -6,7 +6,7 @@ Here we discuss different preprocessing steps using the example source data prev
 
 Merge isogenic replicates of experiments together to yield consolidated reads. To merge bam files we use samtools merge.
 
-# merge and index bam files
+## merge and index bam files
 
 ```
 samtools merge -f ~/chrombpnet_tutorial/data/downloads/merged_unsorted.bam ~/chrombpnet_tutorial/data/downloads/rep1.bam  ~/chrombpnet_tutorial/data/downloads/rep2.bam  ~/chrombpnet_tutorial/data/downloads/rep3.bam
