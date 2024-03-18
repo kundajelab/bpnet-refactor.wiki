@@ -12,7 +12,7 @@ docker pull vivekramalingam/tf-atlas:gcp-modeling_v2.1.0-rc.1
 docker run -it --rm --cpus=10 --memory=200g --gpus device=1 --mount src=/mnt/bpnet-models/,target=/mydata,type=bind vivekramalingam/tf-atlas:gcp-modeling_v2.1.0-rc.1
 ```
 
-## 2. AnVIL option on the cloud - scalable and 
+## 2. AnVIL option on the cloud - scalable and for users with minimal programming experience
 
 Instead of installing the BPNet repo by yourself, you can also try the Anvil or Docker options to train/use BPNet models.
 
