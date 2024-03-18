@@ -18,7 +18,9 @@ Link provided below
 
 [ENCFF023NGN](https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam)
 
+```
 wget https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
+```
 Finally, download the reference files. In the example below, some preprocessing is required to filter out unwanted chromosomes from the hg38.chrom.sizes file. Additionally, the blacklist file shown is specific to hg38, and should be replaced with a genome-specific blacklist if alternative genomes are used.
 
 Available Blacklists:
