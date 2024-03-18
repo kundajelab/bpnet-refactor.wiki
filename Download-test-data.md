@@ -1,3 +1,5 @@
+Download the .bam files for the two replicates for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/).
+
 The two replicates are isogenic replicates (biological). A more detailed explanation of the various types of replicates can be found [here](https://www.encodeproject.org/data-standards/terms/).
 
 Links to the replicate bam files provided below.
@@ -10,11 +12,8 @@ Links to the replicate bam files provided below.
 wget https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
 wget https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
 ```
-Now download the control for the experiment, which is available here:
+Now download the bam files from control [ENCSR000EHI](https://www.encodeproject.org/experiments/ENCSR000EHI/) for the experiment, which is available here:
 
-[ENCSR000EHI](https://www.encodeproject.org/experiments/ENCSR000EHI/)
-
-Link provided below
 
 [ENCFF023NGN](https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam)
 
