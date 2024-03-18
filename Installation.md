@@ -31,9 +31,10 @@ conda activate bpnet
 ```
 Install non-Python requirements via conda
 
-conda install -y -c conda-forge -c bioconda samtools bedtools ucsc-bedgraphtobigwig pybigwig meme
+```
+conda install -c conda-forge -c bioconda samtools=1.19.2 bamtools=2.5.2 ucsc-bedgraphtobigwig=445
 
-
+```
 Install from source
 ```
 pip install git+https://github.com/kundajelab/bpnet-refactor.git
