@@ -5,21 +5,39 @@ In order to train a BPNet model, you will need to have certain packages installe
 Download and install the latest version of Docker for your operating system. You can find the appropriate installer for your platform at [Docker Installers](https://docs.docker.com/get-docker/). Once Docker is installed, run the below shown docker run command followed by the necessary parameters to open an environment with all the necessary packages installed. Then navigate to the chrombpnet directory by running the command cd bpnet to start running the tutorial.
 
 Note: To access your system GPU's from within the docker container, you must have [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) installed on your host machine.
-docker run -it --rm --memory=100g --gpus device=0  kundajelab/chrombpnet:latest
 
-## 2. Local installation
+```
+docker pull vivekramalingam/tf-atlas:gcp-modeling_v2.1.0-rc.1
+
+docker run -it --rm --cpus=10 --memory=200g --gpus device=1 --mount src=/mnt/bpnet-models/,target=/mydata,type=bind vivekramalingam/tf-atlas:gcp-modeling_v2.1.0-rc.1
+```
+
+## 2. AnVIL option on the cloud - scalable and 
+
+Instead of installing the BPNet repo by yourself, you can also try the Anvil or Docker options to train/use BPNet models.
+
+<a href=https://anvil.terra.bio/#workspaces/terra-billing-vir/tf-atlas/>Anvil</a>
+
+The NHGRI's AnVIL (Genomic Data Science Analysis, Visualization, and Informatics Lab-space) platform allows researchers with no/minimal computation skills to run analysis tools with just a few mouse clicks. Using our BPNet workflow on the AnVIL platform you can train state-of-art deep learning BPNet models for ChIP-seq data without any programming experience. We highly recommand this option for biologists. It is also highly scalable as GPU provisioning on the cloud etc., is automatically handled by AnVIL. We trained our Atlas scale models on the entire ENCODE compendium using the AnVIL platform.
+
+
+## 3. Local installation
 
 Create a clean conda environment with python ==3.7
 
-conda create -n chrombpnet python=3.7
-conda activate chrombpnet
+```
+conda create --name bpnet python=3.7
+conda activate bpnet
+```
 Install non-Python requirements via conda
 
 conda install -y -c conda-forge -c bioconda samtools bedtools ucsc-bedgraphtobigwig pybigwig meme
-Install from pypi
 
-pip install chrombpnet
+
 Install from source
+```
+pip install git+https://github.com/kundajelab/bpnet-refactor.git
 
-git clone https://github.com/kundajelab/chrombpnet.git
-pip install -e chrombpnet
+```
+
+
