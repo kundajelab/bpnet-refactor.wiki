@@ -77,7 +77,7 @@ future support for more formats will be added.
 
 See image below that shows the file listed in the ENCODE data portal
 
-<img src="https://github.com/kundajelab/bpnet-refactor/bpnet-refactor/docs-build/tutorial/bpnet/images/tutorial-idrpeaks.png">
+<img src="https://github.com/kundajelab/bpnet-refactor/bpnet/docs-build/tutorial/bpnet/images/tutorial-idrpeaks.png">
 
 Download the file: 
 ```
@@ -99,7 +99,7 @@ mv peaks.bed ENCSR000EGM/data
 
 Once this is done, your directory hierarchy should resemble this
 
-<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/bpnet-refactor/docs-build/tutorial/bpnet/images/directory-data.png"></div>
+<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/bpnet/docs-build/tutorial/bpnet/images/directory-data.png"></div>
 
 Note that the relative paths in subsequent pipeline steps assume that the current working directory is the one 
 immediately above the project directory. For example, if you are in the `ENCSR000EGM` folder, navigate up one level with `cd ..`.
@@ -116,6 +116,6 @@ mv blacklist.bed ENCSR000EGM/reference
 
 The directory structure should look like this (TODO: update this image):
 
-<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/bpnet-refactor/docs-build/tutorial/bpnet/images/directory-reference.png"></img>
+<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/bpnet/docs-build/tutorial/bpnet/images/directory-reference.png"></img>
 </div>
 
