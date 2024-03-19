@@ -1,0 +1,1 @@
+We will integrate the motif discovery step in to the repo for better user experience. For now, please directly use https://github.com/jmschrei/tfmodisco-lite
