@@ -4,7 +4,7 @@
 Generate a bed file of non-peak regions that are gc-matched with the peaks (foreground). These will be included to improve training accuracy on the non-peak regions.
 
 ```
-"bpnet-gc-reference - get gc content after binning the entire genome into bins - can be run only once for a genome for a specific input sequence length"
+# bpnet-gc-reference - get gc content after binning the entire genome into bins - You might be choose to run just once for a genome for a specific input sequence length and reuse the genomewide_gc_stride_flank_size.gc.bed output for other datasets
 
 bpnet-gc-reference \
         --ref_fasta reference/hg38.genome.fa \
