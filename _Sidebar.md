@@ -1,5 +1,5 @@
-* [Home](https://github.com/kundajelab/chrombpnet/wiki/Home)
-* [Installation](https://github.com/kundajelab/chrombpnet/wiki/Installation)
+* [Home](https://github.com/kundajelab/bpnet-refactor/wiki/Home)
+* [Installation](https://github.com/kundajelab/bpnet-refactor/wiki/Installation)
 * [Tutorial](https://github.com/kundajelab/bpnet-refactor/wiki/Tutorial)
   * [Download test data](https://github.com/kundajelab/bpnet-refactor/wiki/Download-test-data)
   * [Preprocessing](https://github.com/kundajelab/bpnet-refactor/wiki/Preprocessing)
