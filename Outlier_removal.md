@@ -1,25 +1,42 @@
+### Outlier removal
 
-#### 1.5 gc matched negatives
+Filter the peaks file for outliers. Peaks that meet either of two criteria are removed:
 
-Generate a bed file of non-peak regions that are gc-matched with the peaks (foreground). These will be included to improve training accuracy on the non-peak regions.
+(1) Overlap with regions identified in `blacklist.bed`.
+(2) Number of reads in the peak is in the `--quantile` quantile. 
+
+First prepare a file `input_outliers.json` as shown below:
 
 ```
-"bpnet-gc-reference - get gc content after binning the entire genome into bins - can be run only once for a genome for a specific input sequence length"
+{
+    "0": {
+        "signal": {
+            "source": ["ENCSR000EGM/data/plus.bw",
+                       "ENCSR000EGM/data/minus.bw"]
+        },
+        "loci": {
+            "source": ["ENCSR000EGM/data/peaks.bed"]
+        },
+        "bias": {
+            "source": ["ENCSR000EGM/data/control_plus.bw",
+                       "ENCSR000EGM/data/control_minus.bw"],
+            "smoothing": [null, null]
+        }
+    }
+}
+```
+Next, run the following command:
 
-bpnet-gc-reference \
-        --ref_fasta reference/hg38.genome.fa \
-        --chrom_sizes reference/hg38.chrom.sizes \
-        --out_prefix reference/genomewide_gc_stride_1000_flank_size_1057.gc.bed \
-        --inputlen 2114 \
-        --stride 1000
-        
-    
-bpnet-gc-background \
-        --peaks_bed ENCSR000EGM/data/peaks_inliers.bed \
-        --out_dir ENCSR000EGM/data/
-        --ref_gc_bed reference/genomewide_gc_stride_1000_flank_size_1057.gc.bed \
-        --out_prefix ENCSR000EGM/data/gc_negatives.bed \
-        --flank_size 1057
-        --neg_to_pos_ratio_train 4        
-        
+```
+bpnet-outliers \
+    --input-data input_outliers.json  \
+    --quantile 0.99 \
+    --quantile-value-scale-factor 1.2 \
+    --task 0 \
+    --chrom-sizes ENCSR000EGM/reference/hg38.chrom.sizes \
+    --chroms $(paste -s -d ' ' ENCSR000EGM/reference/chroms.txt) \
+    --sequence-len 1000 \
+    --blacklist ENCSR000EGM/reference/blacklist.bed \
+    --global-sample-weight 1.0 \
+    --output-bed ENCSR000EGM/data/peaks_inliers.bed
 ```
