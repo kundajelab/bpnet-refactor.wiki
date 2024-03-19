@@ -116,6 +116,9 @@ mv blacklist.bed ENCSR000EGM/reference
 
 The directory structure should look like this (TODO: update this image):
 
-<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/bpnet/docs-build/tutorial/bpnet/images/directory-reference.png"></img>
+<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/blob/main/docs-build/tutorial/bpnet/images/directory-reference.png"></img>
 </div>
+
+
+
 
