@@ -1,77 +1,4 @@
 
-### 1. Experimental dataset
-
-For this tutorial we'll use experimental CHIP-seq data, for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal. There are 5 such experiments that we find in ENCODE, you can see them listed here <a href="https://www.encodeproject.org/search/?type=Experiment&status=released&replicates.library.biosample.donor.organism.scientific_name=Homo+sapiens&biosample_ontology.term_name=K562&assay_title=Histone+ChIP-seq&assay_title=TF+ChIP-seq&target.label=CTCF">CHIP-seq CTCF K562 </a> . We'll restrict ourselves to one experiment 
-<a href="https://www.encodeproject.org/experiments/ENCSR000EGM/">ENCSR000EGM</a>
-
-Download the .bam files for the two replicates shown below in the image.
-
-<img src="./docs-build/tutorial/bpnet/images/tutorial-data.png" alt="replicate bams"/>
-
-The two replicates are isogenic replicates (biological). A more detailed explanation 
-of the various types of replicates can be found <a href="https://www.encodeproject.org/data-standards/terms/">here</a>.
-
-Links to the replicate bam files provided below.
-
-<a href="https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam">ENCFF198CVB</a>
-
-<a href="https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam">ENCFF488CXC</a>
-
-```
-wget https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
-wget https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
-```
-
-Now download the control for the experiment, which is available here <a href="https://www.encodeproject.org/experiments/ENCSR000EHI/">ENCSR000EHI</a>
-
-Download the bam file shown in the image below.
-
-<img src="./docs-build/tutorial/bpnet/images/tutorial-control.png" alt="control bam"/>
-
-Link provided below
-
-<a href="https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam">ENCFF023NGN</a>
-
-```
-wget https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
-```
-
-Finally, download the reference files. In the example below, some preprocessing is required to filter out unwanted chromosomes from the 
-`hg38.chrom.sizes` file. Additionally, the blacklist file shown is specific to hg38, and should be replaced with a genome-specific blacklist
-if alternative genomes are used.
-
-Available Blacklists:
-
-For those interested in using the blacklists, a current version for dm3, dm6, ce10, ce11, mm10, hg19, and hg38 are available in the lists/ folder at https://github.com/Boyle-Lab/Blacklist/
-
-#### Please cite:
-
-Amemiya, H.M., Kundaje, A. & Boyle, A.P. The ENCODE Blacklist: Identification of Problematic Regions of the Genome. Sci Rep 9, 9354 (2019). https://doi.org/10.1038/s41598-019-45839-z
-
-
-```
-# download genome refrence
-wget https://www.encodeproject.org/files/GRCh38_no_alt_analysis_set_GCA_000001405.15/@@download/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta.gz \
--O hg38.genome.fa.gz | gunzip
-
-# index genome reference
-samtools faidx hg38.genome.fa
-
-# download chrom sizes
-wget https://www.encodeproject.org/files/GRCh38_EBV.chrom.sizes/@@download/GRCh38_EBV.chrom.sizes.tsv
-
-# exclude alt contigs and chrEBV
-grep -v -e '_' -e 'chrEBV' GRCh38_EBV.chrom.sizes.tsv > hg38.chrom.sizes
-rm GRCh38_EBV.chrom.sizes.tsv
-
-# make file with chromosomes only
-awk '{print $1}' hg38.chrom.sizes > chroms.txt
-
-# download blacklist
-wget https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz -O blacklist.bed.gz
-gunzip blacklist.bed.gz
-```  
-
 #### 1.1 Preprocessing steps to generate bigwig counts tracks
 
 For the following steps you will need `samtools` `bamtools` and `bedGraphToBigWig`, which are not 
@@ -172,7 +99,7 @@ mv peaks.bed ENCSR000EGM/data
 
 Once this is done, your directory hierarchy should resemble this
 
-<div align="left"><img src="./docs-build/tutorial/bpnet/images/directory-data.png"></div>
+<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/docs-build/tutorial/bpnet/images/directory-data.png"></div>
 
 Note that the relative paths in subsequent pipeline steps assume that the current working directory is the one 
 immediately above the project directory. For example, if you are in the `ENCSR000EGM` folder, navigate up one level with `cd ..`.
@@ -189,6 +116,6 @@ mv blacklist.bed ENCSR000EGM/reference
 
 The directory structure should look like this (TODO: update this image):
 
-<div align="left"><img src="./docs-build/tutorial/bpnet/images/directory-reference.png"></img>
+<div align="left"><img src="https://github.com/kundajelab/bpnet-refactor/docs-build/tutorial/bpnet/images/directory-reference.png"></img>
 </div>
 
