@@ -1,114 +1,236 @@
-# Still editing do not use
 
-Here we discuss different preprocessing steps using the example source data previously [downloaded](https://github.com/kundajelab/bpnet-refactor/wiki/Download-test-data).
+### 1. Experimental dataset
 
-## Mapping
+For this tutorial we'll use experimental CHIP-seq data, for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal. There are 5 such experiments that we find in ENCODE, you can see them listed here <a href="https://www.encodeproject.org/search/?type=Experiment&status=released&replicates.library.biosample.donor.organism.scientific_name=Homo+sapiens&biosample_ontology.term_name=K562&assay_title=Histone+ChIP-seq&assay_title=TF+ChIP-seq&target.label=CTCF">CHIP-seq CTCF K562 </a> . We'll restrict ourselves to one experiment 
+<a href="https://www.encodeproject.org/experiments/ENCSR000EGM/">ENCSR000EGM</a>
 
-Merge isogenic replicates of experiments together to yield consolidated reads. To merge bam files we use samtools merge.
+Download the .bam files for the two replicates shown below in the image.
 
-## merge and index bam files
+<img src="./docs-build/tutorial/bpnet/images/tutorial-data.png" alt="replicate bams"/>
+
+The two replicates are isogenic replicates (biological). A more detailed explanation 
+of the various types of replicates can be found <a href="https://www.encodeproject.org/data-standards/terms/">here</a>.
+
+Links to the replicate bam files provided below.
+
+<a href="https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam">ENCFF198CVB</a>
+
+<a href="https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam">ENCFF488CXC</a>
 
 ```
-samtools merge -f ~/chrombpnet_tutorial/data/downloads/merged_unsorted.bam ~/chrombpnet_tutorial/data/downloads/rep1.bam  ~/chrombpnet_tutorial/data/downloads/rep2.bam  ~/chrombpnet_tutorial/data/downloads/rep3.bam
-samtools sort -@4 ~/chrombpnet_tutorial/data/downloads/merged_unsorted.bam -o ~/chrombpnet_tutorial/data/downloads/merged.bam
-samtools index ~/chrombpnet_tutorial/data/downloads/merged.bam
-
+wget https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
+wget https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
 ```
 
-Fragment files obtained from Chromap, Cellranger and similar tools are suitable with ChromBPNets pipeline. For single-cell analyses, you may wish to aggregate fragments by cluster instead of a sample to train cluster-specific ChromBPNet models.
-TagAlign files are also suitable with ChromBPNets pipeline.
-When using the ChromBPNet pipelines to train models, you do not need to worry about pre-shifting the fragments, bams or tagAligns. The training tools are designed to automatically detect and correct any shifts in the files, specifically for ATAC and DNase, so you can run training without any additional shifting.
+Now download the control for the experiment, which is available here <a href="https://www.encodeproject.org/experiments/ENCSR000EHI/">ENCSR000EHI</a>
 
-## Filtering
+Download the bam file shown in the image below.
 
-If your bams are of mixed types (i.e includes both paired-end and single-end replicates) do filtering before the above step (merging).
-Filter the input files for quality metrics and remove duplicates appropriately. When working with paired-end data, duplicates can be easily identified and removed because we have paired-end reads. However, when working with single-end reads, it is not possible to accurately identify duplicates, so it is not recommended to remove duplicates for single-end data as it might result in throwing away actual signal information.
-The input files [ENCSR868FGK](https://github.com/kundajelab/chrombpnet/wiki/Download-test-data) for ATAC-seq paired-end data used in the tutorial have already been appropriately filtered and duplicates have been handled using the ENCODE ATAC-seq protocol, so no further action is required for the tutorial. Therefore, you don't have to do anything with the input files for the purpose of this tutorial.
-If you are downloading the data from [ENCODE portal](https://www.encodeproject.org/), download the filtered bams for paired-end data and unfiltered bams for single-end data. For filtered bams no further filtering or de-duplication is required. For the unfiltered bams filter for quality metrics using (samtools view -b -@50 -F780 -q30).
+<img src="./docs-build/tutorial/bpnet/images/tutorial-control.png" alt="control bam"/>
 
-## Peak-calling
+Link provided below
 
-We recommend using relaxed peak-calls (MACS2 with p-value parameter threshold set to 0.01) similar to the overlap peaks specifications in [ENCODE ATAC-seq protocol](https://github.com/ENCODE-DCC/atac-seq-pipeline).
-For the tutorial experiment ENCSR868FGK relaxed peak call are already provided on ENCODE portal and can be downloaded as follows -
-# download overlap peaks (default peaks on ENCODE)
-wget https://www.encodeproject.org/files/ENCFF333TAT/@@download/ENCFF333TAT.bed.gz -O ~/chrombpnet_tutorial/data/downloads/overlap.bed.gz
-If you are downloading the data from the [ENCODE portal](https://www.encodeproject.org/) you can download the peaks flagged default for ATAC-seq datasets. For DNASE-seq datasets you might have to use MACS2 and follow the ENCODE ATAC-seq protocol for peak-calling.
+<a href="https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam">ENCFF023NGN</a>
 
-Ensure that the peak regions do not intersect with the blacklist regions (extended by 1057 bp on both sides) by running the command below.
+```
+wget https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
+```
 
-bedtools slop -i ~/chrombpnet_tutorial/data/downloads/blacklist.bed.gz -g ~/chrombpnet_tutorial/data/downloads/hg38.chrom.sizes -b 1057 > ~/chrombpnet_tutorial/data/downloads/temp.bed
-bedtools intersect -v -a ~/chrombpnet_tutorial/data/downloads/overlap.bed.gz -b ~/chrombpnet_tutorial/data/downloads/temp.bed  > ~/chrombpnet_tutorial/data/peaks_no_blacklist.bed
+Finally, download the reference files. In the example below, some preprocessing is required to filter out unwanted chromosomes from the 
+`hg38.chrom.sizes` file. Additionally, the blacklist file shown is specific to hg38, and should be replaced with a genome-specific blacklist
+if alternative genomes are used.
 
-## Define train, validation and test chromosome splits
+Available Blacklists:
 
-To train ChromBPNet models, we divide the dataset into three groups by chromosomes: training, validation, and testing. We use standard ENCODE cross-validation folds for human chromosomes in our work. This tutorial demonstrates how to generate the json file for fold 0 (~/chrombpnet_tutorial/data/splits/fold_0.json) and train the model on that fold. The remaining folds for human chromosomes can be found here - ([fold_0](https://zenodo.org/record/7445373/files/fold_0.json?download=1), [fold_1](https://zenodo.org/record/7445373/files/fold_1.json?download=1), [fold_2](https://zenodo.org/record/7445373/files/fold_2.json?download=1), [fold_3](https://zenodo.org/record/7445373/files/fold_3.json?download=1), [fold_4](https://zenodo.org/record/7445373/files/fold_4.json?download=1)).
+For those interested in using the blacklists, a current version for dm3, dm6, ce10, ce11, mm10, hg19, and hg38 are available in the lists/ folder at https://github.com/Boyle-Lab/Blacklist/
 
-Note: To create the folds we want to specify only the training, validation and testing chromosomes. For the human chromosomes we use chr1 to chr22, chrX and chrY and filter the remaining.
-head -n 24  ~/chrombpnet_tutorial/data/downloads/hg38.chrom.sizes >  ~/chrombpnet_tutorial/data/downloads/hg38.chrom.subset.sizes
- mkdir ~/chrombpnet_tutorial/data/splits
-chrombpnet prep splits -c ~/chrombpnet_tutorial/data/downloads/hg38.chrom.subset.sizes -tcr chr1 chr3 chr6 -vcr chr8 chr20 -op ~/chrombpnet_tutorial/data/splits/fold_0
-For general usage of this command you can run chrombpnet prep splits -h or refer to the documentation below. Make sure that you only have chromosomes of interest (i.e chromosomes you want to include for training, validation and testing) in the -c CHROM_SIZES file.
+#### Please cite:
 
-Usage
+Amemiya, H.M., Kundaje, A. & Boyle, A.P. The ENCODE Blacklist: Identification of Problematic Regions of the Genome. Sci Rep 9, 9354 (2019). https://doi.org/10.1038/s41598-019-45839-z
 
-chrombpnet prep splits [-h] -op OUTPUT_PREFIX -c CHROM_SIZES -tcr [TEST_CHROMS [TEST_CHROMS ...]] -vcr
-                              [VALID_CHROMS [VALID_CHROMS ...]]
-Input Format
 
-required arguments:
-  -op OUTPUT_PREFIX, --output_prefix OUTPUT_PREFIX
-                        Path prefix to store the fold information (appended with .json)
-  -c CHROM_SIZES, --chrom-sizes CHROM_SIZES
-                        TSV file with chromosome sizes. All chromosomes from the first column of chrom sizes file are used
-  -tcr [TEST_CHROMS [TEST_CHROMS ...]], --test-chroms [TEST_CHROMS [TEST_CHROMS ...]]
-                        Chromosomes to use for test
-  -vcr [VALID_CHROMS [VALID_CHROMS ...]], --valid-chroms [VALID_CHROMS [VALID_CHROMS ...]]
-                        Chromosomes to use for validation
-Output Format
+```
+# download genome refrence
+wget https://www.encodeproject.org/files/GRCh38_no_alt_analysis_set_GCA_000001405.15/@@download/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta.gz \
+-O hg38.genome.fa.gz | gunzip
 
-output_prefix.json: The script outputs a json file with the prefix output_prefix.
-Note: Note that prefix can include a directory path and prefix for the output file. Make sure that the directory in output_prefix exists.
+# index genome reference
+samtools faidx hg38.genome.fa
 
-## Generate non-peaks (background regions)
+# download chrom sizes
+wget https://www.encodeproject.org/files/GRCh38_EBV.chrom.sizes/@@download/GRCh38_EBV.chrom.sizes.tsv
 
-Here we will generate non-peak background regions (~/chrombpnet_tutorial/data/output_negatives.bed) that GC-match with the peak regions. We will use these regions in [ChromBPNet model training](https://github.com/kundajelab/chrombpnet/wiki/ChromBPNet-training), [bias model training](https://github.com/kundajelab/chrombpnet/wiki/Bias-model-training) and as background regions to get [marginal footprints](https://github.com/kundajelab/chrombpnet/wiki/Marginal-footprinting) in the upcoming sections of this tutorial.
+# exclude alt contigs and chrEBV
+grep -v -e '_' -e 'chrEBV' GRCh38_EBV.chrom.sizes.tsv > hg38.chrom.sizes
+rm GRCh38_EBV.chrom.sizes.tsv
 
-chrombpnet prep nonpeaks -g ~/chrombpnet_tutorial/data/downloads/hg38.fa -p ~/chrombpnet_tutorial/data/peaks_no_blacklist.bed -c  ~/chrombpnet_tutorial/data/downloads/hg38.chrom.sizes -fl ~/chrombpnet_tutorial/data/splits/fold_0.json -br ~/chrombpnet_tutorial/data/downloads/blacklist.bed.gz -o ~/chrombpnet_tutorial/data/output
-For general usage of this command you can run chrombpnet prep nonpeaks -h or refer to the documentation below.
+# make file with chromosomes only
+awk '{print $1}' hg38.chrom.sizes > chroms.txt
 
-Usage
+# download blacklist
+wget https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz -O blacklist.bed.gz
+gunzip blacklist.bed.gz
+```  
 
-chrombpnet prep nonpeaks [-h] -g GENOME -o OUTPUT_PREFIX -p PEAKS -c CHROM_SIZES -fl CHR_FOLD_PATH [-il INPUTLEN] [-st STRIDE]
-                                [-npr NEG_TO_POS_RATIO_TRAIN] [-br BLACKLIST_REGIONS]
-Input Format
+#### 1.1 Preprocessing steps to generate bigwig counts tracks
 
-required arguments:
-  -g GENOME, --genome GENOME
-                        reference genome file
-  -o OUTPUT_PREFIX, --output-prefix OUTPUT_PREFIX
-                        output BED file prefix to store the gc content of binned genome. suffix .bed will be appended by the code. If
-                        the prefix contains a directory path make sure it exists.
-  -p PEAKS, --peaks PEAKS
-                        10 column bed file of peaks. Sequences and labels will be extracted centered at start (2nd col) + summit (10th
-                        col).
-  -c CHROM_SIZES, --chrom-sizes CHROM_SIZES
-                        Chrom sizes file
-  -fl CHR_FOLD_PATH, --chr-fold-path CHR_FOLD_PATH
-                        Fold information - dictionary with test,valid and train keys and values with corresponding chromosomes
+For the following steps you will need `samtools` `bamtools` and `bedGraphToBigWig`, which are not 
+installed as part of this repository. 
 
-optional arguments:
-  -il INPUTLEN, --inputlen INPUTLEN
-                        inputlen to use to make bins and find gc content. Default set to 2114. 
-  -st STRIDE, --stride STRIDE
-                        stride to use for shifting the bins. Default set to 1000.
-  -npr NEG_TO_POS_RATIO_TRAIN, --neg-to-pos-ratio-train NEG_TO_POS_RATIO_TRAIN
-                        Ratio of negatives to positives to sample in training set (test set always has 1:1 positive to negatives ratio). 
-                        Default set to 2. 
-  -br BLACKLIST_REGIONS, --blacklist-regions BLACKLIST_REGIONS
-                        TSV file with 3 columns - chr, start, end. Backlisted regions not to be used for training.
-  -s SEED
-Output Format
+The tools can be installed via the links below or using `conda`.
 
-output_prefix_negatives.bed: A bed format file with 10 columns that contains non-peak regions. These regions are selected to have a neg_to_pos_ratio_train ratio with the number of regions in peaks in the training and validation chromosomes and a 1:1 ratio with the number of regions in peaks in the test chromosomes.
-output_prefix_auxiliary: A directory containing intermediate files generated as a part of this script. Will be removed in future releases if considered redundant.
-Note: Note that prefix can include a directory path and prefix for the output file. Make sure that the directory in output_prefix exists. This script typically runs in 10 minutes for the tutorial data given here. For any other custom dataset and reference genome, if this script does not converge to an output in a long time (>20 minutes). Try reducing the optional argument-st to 500 or 250. In future release we will try to provide a better warning or an iterative solution for this.Here we discuss different preprocessing steps using the example source data previously [downloaded](https://github.com/kundajelab/chrombpnet/wiki/Download-test-data).
+<a href="http://www.htslib.org/download/">samtools</a>
+
+<a href="https://anaconda.org/bioconda/bamtools">bamtools</a>
+
+<a href="http://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/">bedGraphToBigWig (Linux 64-bit)</a>
+
+<a href="http://hgdownload.soe.ucsc.edu/admin/exe/macOSX.x86_64/">bedGraphToBigWig (Mac OSX 10.14.6)</a>
+
+```
+conda install -c conda-forge -c bioconda samtools=1.19.2 bamtools=2.5.2 ucsc-bedgraphtobigwig=445
+```
+
+##### 1.1.1 Merge the two replicates and create and index
+
+```
+samtools merge -f merged.bam rep1.bam rep2.bam
+samtools index merged.bam
+```
+
+We will also index the control BAM file
+
+```
+samtools index control.bam
+```
+
+##### 1.1.2 Create bigwig files using bedtools via intermediate bedGraph files
+
+In addition to creating the bigwig files, at this step we will filter the bam files
+to keep only the chromosomes that we want to use in the model. In the example shown below, 
+we do this using `samtools view` and the `hg38.chrom.sizes` reference file.
+
+**Experiment**
+```
+# get coverage of 5’ positions of the plus strand
+samtools view -b merged.bam $(cut -f 1 hg38.chrom.sizes) | \
+	bedtools genomecov -5 -bg -strand + -ibam stdin | \
+	sort -k1,1 -k2,2n > plus.bedGraph
+
+# get coverage of 5’ positions of the minus strand
+samtools view -b merged.bam $(cut -f 1 hg38.chrom.sizes) | \
+        bedtools genomecov -5 -bg -strand - -ibam stdin | \
+        sort -k1,1 -k2,2n > minus.bedGraph
+
+# Convert bedGraph files to bigWig files
+bedGraphToBigWig plus.bedGraph hg38.chrom.sizes plus.bw
+bedGraphToBigWig minus.bedGraph hg38.chrom.sizes minus.bw
+```
+**Control**
+```
+# get coverage of 5’ positions of the control plus strand
+samtools view -b control.bam $(cut -f 1 hg38.chrom.sizes) | \
+        bedtools genomecov -5 -bg -strand + -ibam stdin | \
+        sort -k1,1 -k2,2n > control_plus.bedGraph
+
+# get coverage of 5' positions of the control minus strand
+samtools view -b control.bam $(cut -f 1 hg38.chrom.sizes) | \
+        bedtools genomecov -5 -bg -strand - -ibam stdin | \
+        sort -k1,1 -k2,2n > control_minus.bedGraph
+
+# Convert bedGraph files to bigWig files
+bedGraphToBigWig control_plus.bedGraph hg38.chrom.sizes control_plus.bw
+bedGraphToBigWig control_minus.bedGraph hg38.chrom.sizes control_minus.bw
+```
+
+#### 1.2 Identify peaks
+
+For the purposes of this tutorial we will use the optimal IDR thresholded peaks that are already available in the ENCODE data portal. We will use the the narrowPeak files that are in BED6+4 format. Explanation of what each of the 10 fields means can be found  <a href="http://genome.ucsc.edu/FAQ/FAQformat.html#format12">here</a>. Currently, only this format is supported but in the
+future support for more formats will be added.
+
+See image below that shows the file listed in the ENCODE data portal
+
+<img src="./docs-build/tutorial/bpnet/images/tutorial-idrpeaks.png">
+
+Download the file: 
+```
+wget https://www.encodeproject.org/files/ENCFF396BZQ/@@download/ENCFF396BZQ.bed.gz -O peaks.bed.gz
+gunzip peaks.bed.gz
+```
+
+
+#### 1.3 Organize you data
+
+At this point, we suggest creating a directory structure to store the data, models, predictions, metrics, importance 
+scores, discovered motifs, plots & visualizations etc. that will make it easier for you to organize and maintain your work. Let's start by creating a parent directory for the experiment and moving the bigwig files and peaks file from section 1.1 & 1.2 to a data directory
+```
+mkdir ENCSR000EGM
+mkdir ENCSR000EGM/data
+mv *.bw ENCSR000EGM/data
+mv peaks.bed ENCSR000EGM/data
+```
+
+Once this is done, your directory hierarchy should resemble this
+
+<div align="left"><img src="./docs-build/tutorial/bpnet/images/directory-data.png"></div>
+
+Note that the relative paths in subsequent pipeline steps assume that the current working directory is the one 
+immediately above the project directory. For example, if you are in the `ENCSR000EGM` folder, navigate up one level with `cd ..`.
+
+Make a `reference` directory at the same level as the `ENCSR000EGM` experiment directory. In the `reference` directory we will place 4 files: the genome reference `hg38.genome.fa`, the indexed reference `hg38.genome.fai`, the chromosome sizes file `hg38.chrom.sizes` and one text file that contains a list of chromosomes we care about `chroms.txt`. `blacklist.bed` contains all the blacklist regions with artifact peaks.
+
+```
+mkdir ENCSR000EGM/reference 
+mv hg38.genome.fa* ENCSR000EGM/reference
+mv hg38.chrom.sizes ENCSR000EGM/refence
+mv chroms.txt ENCSR000EGM/reference
+mv blacklist.bed ENCSR000EGM/reference
+```
+
+The directory structure should look like this (TODO: update this image):
+
+<div align="left"><img src="./docs-build/tutorial/bpnet/images/directory-reference.png"></img>
+</div>
+
+#### 1.4 Outlier removal
+
+Filter the peaks file for outliers. Peaks that meet either of two criteria are removed:
+
+(1) Overlap with regions identified in `blacklist.bed`.
+(2) Number of reads in the peak is in the `--quantile` quantile. 
+
+First prepare a file `input_outliers.json` as shown below:
+
+```
+{
+    "0": {
+        "signal": {
+            "source": ["ENCSR000EGM/data/plus.bw",
+                       "ENCSR000EGM/data/minus.bw"]
+        },
+        "loci": {
+            "source": ["ENCSR000EGM/data/peaks.bed"]
+        },
+        "bias": {
+            "source": ["ENCSR000EGM/data/control_plus.bw",
+                       "ENCSR000EGM/data/control_minus.bw"],
+            "smoothing": [null, null]
+        }
+    }
+}
+```
+Next, run the following command:
+
+```
+bpnet-outliers \
+    --input-data input_outliers.json  \
+    --quantile 0.99 \
+    --quantile-value-scale-factor 1.2 \
+    --task 0 \
+    --chrom-sizes ENCSR000EGM/reference/hg38.chrom.sizes \
+    --chroms $(paste -s -d ' ' ENCSR000EGM/reference/chroms.txt) \
+    --sequence-len 1000 \
+    --blacklist ENCSR000EGM/reference/blacklist.bed \
+    --global-sample-weight 1.0 \
+    --output-bed ENCSR000EGM/data/peaks_inliers.bed
+```
