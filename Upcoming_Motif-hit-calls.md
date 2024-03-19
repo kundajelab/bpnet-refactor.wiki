@@ -1,0 +1,1 @@
+We will integrate the motif instance calling step in to the repo for better user experience. For now, please directly use https://github.com/austintwang/finemo_gpu 
