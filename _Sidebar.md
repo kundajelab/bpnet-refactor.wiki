@@ -15,6 +15,7 @@
   * [Denovo motif discovery](https://github.com/kundajelab/bpnet-refactor/wiki/Denovo-motif-discovery)
   * [Motif hit calls](https://github.com/kundajelab/bpnet-refactor/wiki/Marginal-footprinting)
   * [Variant effect prediction](https://github.com/kundajelab/bpnet-refactor/wiki/Variant-effect-prediction)
+* [Example End-to-End Workflows](https://github.com/kundajelab/bpnet-refactor/wiki/End-to-end-workflows)
 * [Upcoming Tools Overview](https://github.com/kundajelab/bpnet-refactor/wiki/Upcoming-Tools-overview)
   * [Custom sequence prediction and contributions](https://github.com/kundajelab/bpnet-refactor/wiki/Upcoming_Custom-sequence-prediction)
   * [Motif hit calls](https://github.com/kundajelab/bpnet-refactor/wiki/Upcoming_Motif-hit-calls)
