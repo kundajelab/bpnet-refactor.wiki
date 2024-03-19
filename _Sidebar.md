@@ -9,7 +9,7 @@
   * [Model predictions](https://github.com/kundajelab/bpnet-refactor/wiki/Model_predictions)
   * [Motif discovery](https://github.com/kundajelab/bpnet-refactor/wiki/Motif-discovery)
     * [Motif instances](https://github.com/kundajelab/bpnet-refactor/wiki/Motif-hit-calls)
-* [Tools Overview](https://github.com/kundajelab/bpnet-refactor/wiki/Tools-overview)
+* [Auxiliary Tools Overview](https://github.com/kundajelab/bpnet-refactor/wiki/Tools-overview)
   * [Prediction bigwigs](https://github.com/kundajelab/bpnet-refactor/wiki/Generate-prediction-bigwigs)
   * [Generate contribution scores](https://github.com/kundajelab/bpnet-refactor/wiki/Generate-contribution-score-bigwigs)
   * [Denovo motif discovery](https://github.com/kundajelab/bpnet-refactor/wiki/Denovo-motif-discovery)
