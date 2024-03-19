@@ -43,7 +43,8 @@ Amemiya, H.M., Kundaje, A. & Boyle, A.P. The ENCODE Blacklist: Identification of
 ```
 # download genome refrence
 wget https://www.encodeproject.org/files/GRCh38_no_alt_analysis_set_GCA_000001405.15/@@download/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta.gz \
--O hg38.genome.fa.gz | gunzip
+-O hg38.genome.fa.gz 
+gunzip hg38.genome.fa.gz
 
 # index genome reference
 samtools faidx hg38.genome.fa
