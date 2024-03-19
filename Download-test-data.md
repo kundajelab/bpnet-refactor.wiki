@@ -1,4 +1,4 @@
-1. Experimental dataset
+## Experimental dataset
 
 For this tutorial we'll use experimental CHIP-seq data, for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal. There are 5 such experiments that we find in ENCODE, you can see them listed here [CHIP-seq CTCF K562 ](https://www.encodeproject.org/search/?type=Experiment&status=released&replicates.library.biosample.donor.organism.scientific_name=Homo+sapiens&biosample_ontology.term_name=K562&assay_title=Histone+ChIP-seq&assay_title=TF+ChIP-seq&target.label=CTCF). We'll restrict ourselves to one experiment [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/)
 
