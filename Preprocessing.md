@@ -1,5 +1,5 @@
 
-#### 1.1 Preprocessing steps to generate bigwig counts tracks
+### Preprocessing steps to generate bigwig counts tracks
 
 For the following steps you will need `samtools` `bamtools` and `bedGraphToBigWig`, which are not 
 installed as part of this repository. 
@@ -18,7 +18,7 @@ The tools can be installed via the links below or using `conda`.
 conda install -c conda-forge -c bioconda samtools=1.19.2 bamtools=2.5.2 ucsc-bedgraphtobigwig=445
 ```
 
-##### 1.1.1 Merge the two replicates and create and index
+#### Merge the two replicates and create and index
 
 ```
 samtools merge -f merged.bam rep1.bam rep2.bam
@@ -31,7 +31,7 @@ We will also index the control BAM file
 samtools index control.bam
 ```
 
-##### 1.1.2 Create bigwig files using bedtools via intermediate bedGraph files
+#### Create bigwig files using bedtools via intermediate bedGraph files
 
 In addition to creating the bigwig files, at this step we will filter the bam files
 to keep only the chromosomes that we want to use in the model. In the example shown below, 
@@ -70,7 +70,7 @@ bedGraphToBigWig control_plus.bedGraph hg38.chrom.sizes control_plus.bw
 bedGraphToBigWig control_minus.bedGraph hg38.chrom.sizes control_minus.bw
 ```
 
-#### 1.2 Identify peaks
+#### Identify peaks
 
 For the purposes of this tutorial we will use the optimal IDR thresholded peaks that are already available in the ENCODE data portal. We will use the the narrowPeak files that are in BED6+4 format. Explanation of what each of the 10 fields means can be found  <a href="http://genome.ucsc.edu/FAQ/FAQformat.html#format12">here</a>. Currently, only this format is supported but in the
 future support for more formats will be added.
@@ -86,7 +86,7 @@ gunzip peaks.bed.gz
 ```
 
 
-#### 1.3 Organize you data
+#### Organize you data
 
 At this point, we suggest creating a directory structure to store the data, models, predictions, metrics, importance 
 scores, discovered motifs, plots & visualizations etc. that will make it easier for you to organize and maintain your work. Let's start by creating a parent directory for the experiment and moving the bigwig files and peaks file from section 1.1 & 1.2 to a data directory
