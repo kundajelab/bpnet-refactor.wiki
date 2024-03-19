@@ -2,6 +2,8 @@
 
 For this tutorial we'll use experimental CHIP-seq data, for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal. There are 5 such experiments that we find in ENCODE, you can see them listed here [CHIP-seq CTCF K562 ](https://www.encodeproject.org/search/?type=Experiment&status=released&replicates.library.biosample.donor.organism.scientific_name=Homo+sapiens&biosample_ontology.term_name=K562&assay_title=Histone+ChIP-seq&assay_title=TF+ChIP-seq&target.label=CTCF). We'll restrict ourselves to one experiment [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/)
 
+### Experiment bams
+
 Download the .bam files for the two replicates for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/).
 
 The two replicates are isogenic replicates (biological). A more detailed explanation of the various types of replicates can be found [here](https://www.encodeproject.org/data-standards/terms/).
@@ -16,6 +18,9 @@ Links to the replicate bam files provided below.
 wget https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
 wget https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
 ```
+
+### Control bams
+
 Now download the bam files from control [ENCSR000EHI](https://www.encodeproject.org/experiments/ENCSR000EHI/) for the experiment, which is available here:
 
 
@@ -24,6 +29,9 @@ Now download the bam files from control [ENCSR000EHI](https://www.encodeproject.
 ```
 wget https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
 ```
+
+### Reference files and blacklist regions
+
 Finally, download the reference files. In the example below, some preprocessing is required to filter out unwanted chromosomes from the hg38.chrom.sizes file. Additionally, the blacklist file shown is specific to hg38, and should be replaced with a genome-specific blacklist if alternative genomes are used.
 
 Available Blacklists:
