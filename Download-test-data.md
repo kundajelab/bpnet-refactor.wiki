@@ -4,9 +4,7 @@ For this tutorial we'll use experimental CHIP-seq data, for the transcription fa
 
 ### Experiment bams
 
-Download the .bam files for the two replicates for the transcription factor CTCF in the K562 cell line, which is available on the ENCODE data portal [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/).
-
-The two replicates are isogenic replicates (biological). A more detailed explanation of the various types of replicates can be found [here](https://www.encodeproject.org/data-standards/terms/).
+Download the .bam files for the two replicates for the experiment [ENCSR000EGM](https://www.encodeproject.org/experiments/ENCSR000EGM/). The two replicates are isogenic replicates (biological). A more detailed explanation of the various types of replicates can be found [here](https://www.encodeproject.org/data-standards/terms/).
 
 Links to the replicate bam files provided below.
 
