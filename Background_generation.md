@@ -16,10 +16,10 @@ bpnet-gc-reference \
     
 bpnet-gc-background \
         --peaks_bed ENCSR000EGM/data/peaks_inliers.bed \
-        --out_dir ENCSR000EGM/data/
+        --out_dir ENCSR000EGM/data/ \
         --ref_gc_bed reference/genomewide_gc_stride_1000_flank_size_1057.gc.bed \
         --out_prefix ENCSR000EGM/data/gc_negatives.bed \
-        --flank_size 1057
+        --flank_size 1057 \
         --neg_to_pos_ratio_train 4        
         
 ```
