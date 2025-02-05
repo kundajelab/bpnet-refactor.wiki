@@ -15,7 +15,6 @@ bpnet-gc-reference \
         
     
 bpnet-gc-background \
-
         --ref_fasta reference/hg38.genome.fa \
         --peaks_bed ENCSR000EGM/data/peaks_inliers.bed \
         --out_dir ENCSR000EGM/data/ \
