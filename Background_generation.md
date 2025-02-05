@@ -15,6 +15,8 @@ bpnet-gc-reference \
         
     
 bpnet-gc-background \
+
+        --ref_fasta reference/hg38.genome.fa \
         --peaks_bed ENCSR000EGM/data/peaks_inliers.bed \
         --out_dir ENCSR000EGM/data/ \
         --ref_gc_bed reference/genomewide_gc_stride_1000_flank_size_1057.gc.bed \
