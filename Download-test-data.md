@@ -13,8 +13,8 @@ Links to the replicate bam files provided below.
 [ENCFF488CXC](https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam)
 
 ```
-wget https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
-wget https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
+wget --no-check-certificate https://www.encodeproject.org/files/ENCFF198CVB/@@download/ENCFF198CVB.bam -O rep1.bam
+wget --no-check-certificate https://www.encodeproject.org/files/ENCFF488CXC/@@download/ENCFF488CXC.bam -O rep2.bam
 ```
 
 ### Control bams
@@ -25,7 +25,7 @@ Now download the bam files from control [ENCSR000EHI](https://www.encodeproject.
 [ENCFF023NGN](https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam)
 
 ```
-wget https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
+wget --no-check-certificate https://www.encodeproject.org/files/ENCFF023NGN/@@download/ENCFF023NGN.bam -O control.bam
 ```
 
 ### Reference files and blacklist regions
@@ -42,7 +42,7 @@ Amemiya, H.M., Kundaje, A. & Boyle, A.P. The ENCODE Blacklist: Identification of
 
 ```
 # download genome refrence
-wget https://www.encodeproject.org/files/GRCh38_no_alt_analysis_set_GCA_000001405.15/@@download/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta.gz \
+wget --no-check-certificate https://www.encodeproject.org/files/GRCh38_no_alt_analysis_set_GCA_000001405.15/@@download/GRCh38_no_alt_analysis_set_GCA_000001405.15.fasta.gz \
 -O hg38.genome.fa.gz 
 gunzip hg38.genome.fa.gz
 
@@ -50,7 +50,7 @@ gunzip hg38.genome.fa.gz
 samtools faidx hg38.genome.fa
 
 # download chrom sizes
-wget https://www.encodeproject.org/files/GRCh38_EBV.chrom.sizes/@@download/GRCh38_EBV.chrom.sizes.tsv
+wget --no-check-certificate https://www.encodeproject.org/files/GRCh38_EBV.chrom.sizes/@@download/GRCh38_EBV.chrom.sizes.tsv
 
 # exclude alt contigs and chrEBV
 grep -v -e '_' -e 'chrEBV' GRCh38_EBV.chrom.sizes.tsv > hg38.chrom.sizes
@@ -60,6 +60,6 @@ rm GRCh38_EBV.chrom.sizes.tsv
 awk '{print $1}' hg38.chrom.sizes > chroms.txt
 
 # download blacklist
-wget https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz -O blacklist.bed.gz
+wget --no-check-certificate https://www.encodeproject.org/files/ENCFF356LFX/@@download/ENCFF356LFX.bed.gz -O blacklist.bed.gz
 gunzip blacklist.bed.gz
 ```
